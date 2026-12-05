@@ -1,0 +1,135 @@
+-- Q3  Degree planning: Fall 2026 courses student 3148 may still join
+-- indexes on, median of 5 run(s): 14.36 ms
+
+                                                                            QUERY PLAN                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=13.788..13.853 rows=25.00 loops=1)
+   Buffers: shared hit=14037
+   CTE passed
+     ->  GroupAggregate (actual time=0.198..0.206 rows=27.00 loops=1)
+           Group Key: s.course_id
+           Buffers: shared hit=89
+           ->  Sort (actual time=0.194..0.197 rows=27.00 loops=1)
+                 Sort Key: s.course_id
+                 Sort Method: quicksort  Memory: 25kB
+                 Buffers: shared hit=89
+                 ->  Nested Loop (actual time=0.047..0.181 rows=27.00 loops=1)
+                       Buffers: shared hit=86
+                       ->  Hash Join (actual time=0.036..0.045 rows=27.00 loops=1)
+                             Hash Cond: ((e.grade)::text = (g.grade)::text)
+                             Buffers: shared hit=5
+                             ->  Index Scan using enrollment_pkey on enrollment e (actual time=0.017..0.020 rows=31.00 loops=1)
+                                   Index Cond: (student_id = 3148)
+                                   Index Searches: 1
+                                   Buffers: shared hit=4
+                             ->  Hash (actual time=0.012..0.013 rows=9.00 loops=1)
+                                   Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                   Buffers: shared hit=1
+                                   ->  Seq Scan on grade_scale g (actual time=0.006..0.007 rows=9.00 loops=1)
+                                         Filter: is_passing
+                                         Rows Removed by Filter: 2
+                                         Buffers: shared hit=1
+                       ->  Index Scan using section_pkey on section s (actual time=0.005..0.005 rows=1.00 loops=27)
+                             Index Cond: (section_id = e.section_id)
+                             Index Searches: 27
+                             Buffers: shared hit=81
+   ->  GroupAggregate (actual time=13.787..13.848 rows=25.00 loops=1)
+         Group Key: c.number, ((((d.code)::text || ' '::text) || (c.number)::text)), c.title, c.credits, ((c.details ->> 'format'::text))
+         Buffers: shared hit=14037
+         ->  Sort (actual time=13.782..13.796 rows=384.00 loops=1)
+               Sort Key: c.number DESC, ((((d.code)::text || ' '::text) || (c.number)::text)), c.title, c.credits, ((c.details ->> 'format'::text))
+               Sort Method: quicksort  Memory: 51kB
+               Buffers: shared hit=14037
+               ->  Hash Anti Join (actual time=1.043..13.618 rows=408.00 loops=1)
+                     Hash Cond: (c.course_id = p.course_id)
+                     Buffers: shared hit=14031
+                     ->  Nested Loop (actual time=0.714..13.120 rows=3209.00 loops=1)
+                           Buffers: shared hit=14026
+                           ->  Seq Scan on term tm (actual time=0.013..0.013 rows=1.00 loops=1)
+                                 Filter: ((year = 2026) AND (season = 'Fall'::season))
+                                 Rows Removed by Filter: 8
+                                 Buffers: shared hit=1
+                           ->  Nested Loop (actual time=0.700..12.911 rows=3209.00 loops=1)
+                                 Buffers: shared hit=14025
+                                 ->  Nested Loop (actual time=0.299..0.767 rows=341.00 loops=1)
+                                       Join Filter: (c.dept_id = d.dept_id)
+                                       Rows Removed by Join Filter: 1890
+                                       Buffers: shared hit=130
+                                       ->  Nested Loop Anti Join (actual time=0.290..0.573 rows=341.00 loops=1)
+                                             Join Filter: (s2.course_id = c.course_id)
+                                             Rows Removed by Join Filter: 1370
+                                             Buffers: shared hit=129
+                                             ->  Seq Scan on course c (actual time=0.255..0.373 rows=345.00 loops=1)
+                                                   Filter: (NOT (ANY (course_id = (hashed SubPlan 2).col1)))
+                                                   Rows Removed by Filter: 27
+                                                   Buffers: shared hit=113
+                                                   SubPlan 2
+                                                     ->  CTE Scan on passed (actual time=0.200..0.208 rows=27.00 loops=1)
+                                                           Storage: Memory  Maximum Storage: 17kB
+                                                           Buffers: shared hit=89
+                                             ->  Materialize (actual time=0.000..0.000 rows=3.98 loops=345)
+                                                   Storage: Memory  Maximum Storage: 17kB
+                                                   Buffers: shared hit=16
+                                                   ->  Nested Loop (actual time=0.015..0.030 rows=4.00 loops=1)
+                                                         Buffers: shared hit=16
+                                                         ->  Index Scan using enrollment_pkey on enrollment e2 (actual time=0.007..0.007 rows=4.00 loops=1)
+                                                               Index Cond: (student_id = 3148)
+                                                               Filter: (grade IS NULL)
+                                                               Rows Removed by Filter: 27
+                                                               Index Searches: 1
+                                                               Buffers: shared hit=4
+                                                         ->  Index Scan using section_pkey on section s2 (actual time=0.005..0.005 rows=1.00 loops=4)
+                                                               Index Cond: (section_id = e2.section_id)
+                                                               Index Searches: 4
+                                                               Buffers: shared hit=12
+                                       ->  Materialize (actual time=0.000..0.000 rows=6.54 loops=341)
+                                             Storage: Memory  Maximum Storage: 17kB
+                                             Buffers: shared hit=1
+                                             ->  Seq Scan on department d (actual time=0.006..0.008 rows=12.00 loops=1)
+                                                   Buffers: shared hit=1
+                                 ->  Bitmap Heap Scan on section sec (actual time=0.015..0.034 rows=9.41 loops=341)
+                                       Recheck Cond: ((course_id = c.course_id) AND (term_id = tm.term_id))
+                                       Filter: ((SubPlan 3) < capacity)
+                                       Rows Removed by Filter: 3
+                                       Heap Blocks: exact=271
+                                       Buffers: shared hit=13895
+                                       ->  Bitmap Index Scan on ix_section_course_term (actual time=0.001..0.001 rows=12.39 loops=341)
+                                             Index Cond: ((course_id = c.course_id) AND (term_id = tm.term_id))
+                                             Index Searches: 341
+                                             Buffers: shared hit=682
+                                       SubPlan 3
+                                         ->  Aggregate (actual time=0.002..0.002 rows=1.00 loops=4225)
+                                               Buffers: shared hit=12942
+                                               ->  Index Only Scan using ix_enrollment_section on enrollment e_1 (actual time=0.001..0.002 rows=17.01 loops=4225)
+                                                     Index Cond: (section_id = sec.section_id)
+                                                     Heap Fetches: 0
+                                                     Index Searches: 4225
+                                                     Buffers: shared hit=12942
+                     ->  Hash (actual time=0.214..0.215 rows=512.00 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 26kB
+                           Buffers: shared hit=5
+                           ->  Hash Join (actual time=0.032..0.180 rows=512.00 loops=1)
+                                 Hash Cond: ((p.min_grade)::text = (need.grade)::text)
+                                 Join Filter: ((ps.course_id IS NULL) OR (ps.best_rank > need.rank))
+                                 Rows Removed by Join Filter: 71
+                                 Buffers: shared hit=5
+                                 ->  Hash Left Join (actual time=0.018..0.098 rows=583.00 loops=1)
+                                       Hash Cond: (p.prereq_id = ps.course_id)
+                                       Buffers: shared hit=4
+                                       ->  Seq Scan on prerequisite p (actual time=0.006..0.027 rows=583.00 loops=1)
+                                             Buffers: shared hit=4
+                                       ->  Hash (actual time=0.005..0.005 rows=27.00 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                             ->  CTE Scan on passed ps (actual time=0.000..0.001 rows=27.00 loops=1)
+                                                   Storage: Memory  Maximum Storage: 17kB
+                                 ->  Hash (actual time=0.008..0.008 rows=11.00 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                       Buffers: shared hit=1
+                                       ->  Seq Scan on grade_scale need (actual time=0.003..0.004 rows=11.00 loops=1)
+                                             Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=644
+ Planning Time: 10.260 ms
+ Execution Time: 14.094 ms
+(128 rows)
+

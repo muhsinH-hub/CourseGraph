@@ -1,0 +1,52 @@
+-- Q8  JSONB: courses tagged machine-learning with <= 14 workload hours,
+-- indexes off, median of 5 run(s): 28.65 ms
+
+                                                                               QUERY PLAN                                                                               
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=28.354..28.357 rows=2.00 loops=1)
+   Sort Key: (round(avg(r.rating), 2)) DESC NULLS LAST
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=6202
+   ->  GroupAggregate (actual time=27.257..28.340 rows=2.00 loops=1)
+         Group Key: ((((d.code)::text || ' '::text) || (c.number)::text)), c.title, c.details
+         Buffers: shared hit=6199
+         ->  Sort (actual time=26.166..26.256 rows=3397.00 loops=1)
+               Sort Key: ((((d.code)::text || ' '::text) || (c.number)::text)), c.title, c.details
+               Sort Method: quicksort  Memory: 1211kB
+               Buffers: shared hit=6199
+               ->  Hash Right Join (actual time=0.407..23.502 rows=3397.00 loops=1)
+                     Hash Cond: (r.section_id = s.section_id)
+                     Buffers: shared hit=6191
+                     ->  Seq Scan on course_review r (actual time=0.013..10.418 rows=123816.00 loops=1)
+                           Buffers: shared hit=6144
+                     ->  Hash (actual time=0.377..0.379 rows=433.00 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 155kB
+                           Buffers: shared hit=47
+                           ->  Nested Loop Left Join (actual time=0.071..0.298 rows=433.00 loops=1)
+                                 Buffers: shared hit=47
+                                 ->  Hash Join (actual time=0.047..0.181 rows=2.00 loops=1)
+                                       Hash Cond: (c.dept_id = d.dept_id)
+                                       Buffers: shared hit=25
+                                       ->  Seq Scan on course c (actual time=0.029..0.162 rows=2.00 loops=1)
+                                             Filter: ((details @> '{"tags": ["machine-learning"]}'::jsonb) AND (((details ->> 'workload_hours'::text))::integer <= 14))
+                                             Rows Removed by Filter: 370
+                                             Buffers: shared hit=24
+                                       ->  Hash (actual time=0.010..0.011 rows=12.00 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                             Buffers: shared hit=1
+                                             ->  Seq Scan on department d (actual time=0.005..0.006 rows=12.00 loops=1)
+                                                   Buffers: shared hit=1
+                                 ->  Bitmap Heap Scan on section s (actual time=0.018..0.043 rows=216.50 loops=2)
+                                       Recheck Cond: (course_id = c.course_id)
+                                       Heap Blocks: exact=18
+                                       Buffers: shared hit=22
+                                       ->  Bitmap Index Scan on section_course_id_term_id_section_no_key (actual time=0.011..0.011 rows=216.50 loops=2)
+                                             Index Cond: (course_id = c.course_id)
+                                             Index Searches: 2
+                                             Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=455
+ Planning Time: 4.821 ms
+ Execution Time: 28.619 ms
+(45 rows)
+

@@ -1,0 +1,67 @@
+-- Q9  GRAPH: "bottleneck" courses = courses that the most other courses depend on, transitively
+-- indexes off, median of 5 run(s): 3.90 ms
+
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=2.683..2.852 rows=10.00 loops=1)
+   Buffers: shared hit=82
+   CTE reach
+     ->  Recursive Union (actual time=0.014..0.891 rows=2212.00 loops=1)
+           Storage: Memory  Maximum Storage: 73kB
+           Buffers: shared hit=8
+           ->  Seq Scan on prerequisite (actual time=0.013..0.056 rows=583.00 loops=1)
+                 Buffers: shared hit=4
+           ->  Hash Join (actual time=0.010..0.048 rows=261.00 loops=8)
+                 Hash Cond: (r_1.course_id = p.prereq_id)
+                 Buffers: shared hit=4
+                 ->  WorkTable Scan on reach r_1 (actual time=0.000..0.008 rows=276.50 loops=8)
+                 ->  Hash (actual time=0.073..0.073 rows=583.00 loops=1)
+                       Buckets: 1024  Batches: 1  Memory Usage: 31kB
+                       Buffers: shared hit=4
+                       ->  Seq Scan on prerequisite p (actual time=0.005..0.026 rows=583.00 loops=1)
+                             Buffers: shared hit=4
+   ->  Result (actual time=2.681..2.849 rows=10.00 loops=1)
+         Buffers: shared hit=82
+         ->  Sort (actual time=2.651..2.652 rows=10.00 loops=1)
+               Sort Key: (count(*)) DESC
+               Sort Method: top-N heapsort  Memory: 26kB
+               Buffers: shared hit=42
+               ->  GroupAggregate (actual time=2.329..2.612 rows=269.00 loops=1)
+                     Group Key: r.root, ((((d.code)::text || ' '::text) || (c.number)::text)), c.title
+                     Buffers: shared hit=39
+                     ->  Sort (actual time=2.323..2.373 rows=2212.00 loops=1)
+                           Sort Key: r.root, ((((d.code)::text || ' '::text) || (c.number)::text)), c.title
+                           Sort Method: quicksort  Memory: 223kB
+                           Buffers: shared hit=39
+                           ->  Hash Join (actual time=0.189..1.873 rows=2212.00 loops=1)
+                                 Hash Cond: (c.dept_id = d.dept_id)
+                                 Buffers: shared hit=33
+                                 ->  Hash Join (actual time=0.158..1.513 rows=2212.00 loops=1)
+                                       Hash Cond: (r.root = c.course_id)
+                                       Buffers: shared hit=32
+                                       ->  CTE Scan on reach r (actual time=0.015..1.123 rows=2212.00 loops=1)
+                                             Storage: Memory  Maximum Storage: 102kB
+                                             Buffers: shared hit=8
+                                       ->  Hash (actual time=0.133..0.133 rows=372.00 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 34kB
+                                             Buffers: shared hit=24
+                                             ->  Seq Scan on course c (actual time=0.006..0.096 rows=372.00 loops=1)
+                                                   Buffers: shared hit=24
+                                 ->  Hash (actual time=0.019..0.019 rows=12.00 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                       Buffers: shared hit=1
+                                       ->  Seq Scan on department d (actual time=0.013..0.014 rows=12.00 loops=1)
+                                             Buffers: shared hit=1
+         SubPlan 2
+           ->  Aggregate (actual time=0.019..0.019 rows=1.00 loops=10)
+                 Buffers: shared hit=40
+                 ->  Seq Scan on prerequisite p_1 (actual time=0.002..0.018 rows=6.00 loops=10)
+                       Filter: (prereq_id = r.root)
+                       Rows Removed by Filter: 577
+                       Buffers: shared hit=40
+ Planning:
+   Buffers: shared hit=284
+ Planning Time: 3.499 ms
+ Execution Time: 3.903 ms
+(60 rows)
+

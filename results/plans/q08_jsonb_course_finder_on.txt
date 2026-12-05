@@ -1,0 +1,52 @@
+-- Q8  JSONB: courses tagged machine-learning with <= 14 workload hours,
+-- indexes on, median of 5 run(s): 10.91 ms
+
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=10.612..10.614 rows=2.00 loops=1)
+   Sort Key: (round(avg(r.rating), 2)) DESC NULLS LAST
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=4227
+   ->  HashAggregate (actual time=10.586..10.591 rows=2.00 loops=1)
+         Group Key: (((d.code)::text || ' '::text) || (c.number)::text), c.title, c.details
+         Batches: 1  Memory Usage: 32kB
+         Buffers: shared hit=4224
+         ->  Nested Loop Left Join (actual time=0.165..6.736 rows=3397.00 loops=1)
+               Buffers: shared hit=4224
+               ->  Nested Loop Left Join (actual time=0.121..0.252 rows=433.00 loops=1)
+                     Buffers: shared hit=27
+                     ->  Hash Join (actual time=0.095..0.102 rows=2.00 loops=1)
+                           Hash Cond: (c.dept_id = d.dept_id)
+                           Buffers: shared hit=5
+                           ->  Bitmap Heap Scan on course c (actual time=0.059..0.063 rows=2.00 loops=1)
+                                 Recheck Cond: (details @> '{"tags": ["machine-learning"]}'::jsonb)
+                                 Filter: (((details ->> 'workload_hours'::text))::integer <= 14)
+                                 Heap Blocks: exact=1
+                                 Buffers: shared hit=4
+                                 ->  Bitmap Index Scan on ix_course_details (actual time=0.025..0.025 rows=2.00 loops=1)
+                                       Index Cond: (details @> '{"tags": ["machine-learning"]}'::jsonb)
+                                       Index Searches: 1
+                                       Buffers: shared hit=3
+                           ->  Hash (actual time=0.028..0.029 rows=12.00 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on department d (actual time=0.018..0.020 rows=12.00 loops=1)
+                                       Buffers: shared hit=1
+                     ->  Bitmap Heap Scan on section s (actual time=0.017..0.044 rows=216.50 loops=2)
+                           Recheck Cond: (course_id = c.course_id)
+                           Heap Blocks: exact=18
+                           Buffers: shared hit=22
+                           ->  Bitmap Index Scan on ix_section_course_term (actual time=0.009..0.009 rows=216.50 loops=2)
+                                 Index Cond: (course_id = c.course_id)
+                                 Index Searches: 2
+                                 Buffers: shared hit=4
+               ->  Index Scan using ix_review_section on course_review r (actual time=0.002..0.014 rows=7.70 loops=433)
+                     Index Cond: (section_id = s.section_id)
+                     Index Searches: 433
+                     Buffers: shared hit=4197
+ Planning:
+   Buffers: shared hit=571
+ Planning Time: 7.840 ms
+ Execution Time: 10.834 ms
+(45 rows)
+

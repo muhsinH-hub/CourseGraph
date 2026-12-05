@@ -1,0 +1,72 @@
+-- Q1  Student transcript with term GPA and cumulative GPA (joins + window functions)
+-- indexes off, median of 5 run(s): 0.80 ms
+
+                                                                      QUERY PLAN                                                                      
+------------------------------------------------------------------------------------------------------------------------------------------------------
+ Incremental Sort (actual time=0.572..0.576 rows=31.00 loops=1)
+   Sort Key: tm.term_id, ((((d.code)::text || ' '::text) || (c.number)::text))
+   Presorted Key: tm.term_id
+   Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+   Buffers: shared hit=186
+   ->  WindowAgg (actual time=0.413..0.532 rows=31.00 loops=1)
+         Window: w2 AS (ORDER BY tm.term_id)
+         Storage: Memory  Maximum Storage: 17kB
+         Buffers: shared hit=183
+         ->  WindowAgg (actual time=0.381..0.460 rows=31.00 loops=1)
+               Window: w1 AS (PARTITION BY tm.term_id)
+               Storage: Memory  Maximum Storage: 17kB
+               Buffers: shared hit=183
+               ->  Nested Loop (actual time=0.297..0.376 rows=31.00 loops=1)
+                     Buffers: shared hit=183
+                     ->  Nested Loop (actual time=0.286..0.350 rows=31.00 loops=1)
+                           Buffers: shared hit=161
+                           ->  Merge Join (actual time=0.277..0.285 rows=31.00 loops=1)
+                                 Merge Cond: (s.term_id = tm.term_id)
+                                 Buffers: shared hit=99
+                                 ->  Sort (actual time=0.261..0.264 rows=31.00 loops=1)
+                                       Sort Key: s.term_id
+                                       Sort Method: quicksort  Memory: 26kB
+                                       Buffers: shared hit=98
+                                       ->  Hash Left Join (actual time=0.076..0.253 rows=31.00 loops=1)
+                                             Hash Cond: ((e.grade)::text = (g.grade)::text)
+                                             Buffers: shared hit=98
+                                             ->  Nested Loop (actual time=0.044..0.216 rows=31.00 loops=1)
+                                                   Buffers: shared hit=97
+                                                   ->  Index Scan using enrollment_pkey on enrollment e (actual time=0.025..0.029 rows=31.00 loops=1)
+                                                         Index Cond: (student_id = 3148)
+                                                         Index Searches: 1
+                                                         Buffers: shared hit=4
+                                                   ->  Index Scan using section_pkey on section s (actual time=0.006..0.006 rows=1.00 loops=31)
+                                                         Index Cond: (section_id = e.section_id)
+                                                         Index Searches: 31
+                                                         Buffers: shared hit=93
+                                             ->  Hash (actual time=0.021..0.021 rows=11.00 loops=1)
+                                                   Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                                   Buffers: shared hit=1
+                                                   ->  Seq Scan on grade_scale g (actual time=0.013..0.014 rows=11.00 loops=1)
+                                                         Buffers: shared hit=1
+                                 ->  Sort (actual time=0.013..0.014 rows=9.00 loops=1)
+                                       Sort Key: tm.term_id
+                                       Sort Method: quicksort  Memory: 25kB
+                                       Buffers: shared hit=1
+                                       ->  Seq Scan on term tm (actual time=0.007..0.007 rows=9.00 loops=1)
+                                             Buffers: shared hit=1
+                           ->  Index Scan using course_pkey on course c (actual time=0.002..0.002 rows=1.00 loops=31)
+                                 Index Cond: (course_id = s.course_id)
+                                 Index Searches: 31
+                                 Buffers: shared hit=62
+                     ->  Memoize (actual time=0.001..0.001 rows=1.00 loops=31)
+                           Cache Key: c.dept_id
+                           Cache Mode: logical
+                           Hits: 20  Misses: 11  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                           Buffers: shared hit=22
+                           ->  Index Scan using department_pkey on department d (actual time=0.001..0.001 rows=1.00 loops=11)
+                                 Index Cond: (dept_id = c.dept_id)
+                                 Index Searches: 11
+                                 Buffers: shared hit=22
+ Planning:
+   Buffers: shared hit=446
+ Planning Time: 9.790 ms
+ Execution Time: 0.844 ms
+(65 rows)
+

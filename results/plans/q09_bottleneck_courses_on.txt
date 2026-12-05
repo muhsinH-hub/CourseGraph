@@ -1,0 +1,68 @@
+-- Q9  GRAPH: "bottleneck" courses = courses that the most other courses depend on, transitively
+-- indexes on, median of 5 run(s): 3.87 ms
+
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=2.786..2.806 rows=10.00 loops=1)
+   Buffers: shared hit=63
+   CTE reach
+     ->  Recursive Union (actual time=0.014..0.906 rows=2212.00 loops=1)
+           Storage: Memory  Maximum Storage: 73kB
+           Buffers: shared hit=8
+           ->  Seq Scan on prerequisite (actual time=0.012..0.049 rows=583.00 loops=1)
+                 Buffers: shared hit=4
+           ->  Hash Join (actual time=0.010..0.050 rows=261.00 loops=8)
+                 Hash Cond: (r_1.course_id = p.prereq_id)
+                 Buffers: shared hit=4
+                 ->  WorkTable Scan on reach r_1 (actual time=0.000..0.008 rows=276.50 loops=8)
+                 ->  Hash (actual time=0.072..0.072 rows=583.00 loops=1)
+                       Buckets: 1024  Batches: 1  Memory Usage: 31kB
+                       Buffers: shared hit=4
+                       ->  Seq Scan on prerequisite p (actual time=0.004..0.029 rows=583.00 loops=1)
+                             Buffers: shared hit=4
+   ->  Result (actual time=2.784..2.802 rows=10.00 loops=1)
+         Buffers: shared hit=63
+         ->  Sort (actual time=2.706..2.709 rows=10.00 loops=1)
+               Sort Key: (count(*)) DESC
+               Sort Method: top-N heapsort  Memory: 26kB
+               Buffers: shared hit=42
+               ->  GroupAggregate (actual time=2.372..2.669 rows=269.00 loops=1)
+                     Group Key: r.root, ((((d.code)::text || ' '::text) || (c.number)::text)), c.title
+                     Buffers: shared hit=39
+                     ->  Sort (actual time=2.365..2.422 rows=2212.00 loops=1)
+                           Sort Key: r.root, ((((d.code)::text || ' '::text) || (c.number)::text)), c.title
+                           Sort Method: quicksort  Memory: 223kB
+                           Buffers: shared hit=39
+                           ->  Hash Join (actual time=0.220..1.941 rows=2212.00 loops=1)
+                                 Hash Cond: (c.dept_id = d.dept_id)
+                                 Buffers: shared hit=33
+                                 ->  Hash Join (actual time=0.190..1.571 rows=2212.00 loops=1)
+                                       Hash Cond: (r.root = c.course_id)
+                                       Buffers: shared hit=32
+                                       ->  CTE Scan on reach r (actual time=0.015..1.143 rows=2212.00 loops=1)
+                                             Storage: Memory  Maximum Storage: 102kB
+                                             Buffers: shared hit=8
+                                       ->  Hash (actual time=0.135..0.136 rows=372.00 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 34kB
+                                             Buffers: shared hit=24
+                                             ->  Seq Scan on course c (actual time=0.005..0.097 rows=372.00 loops=1)
+                                                   Buffers: shared hit=24
+                                 ->  Hash (actual time=0.019..0.019 rows=12.00 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                       Buffers: shared hit=1
+                                       ->  Seq Scan on department d (actual time=0.011..0.012 rows=12.00 loops=1)
+                                             Buffers: shared hit=1
+         SubPlan 2
+           ->  Aggregate (actual time=0.008..0.008 rows=1.00 loops=10)
+                 Buffers: shared hit=21
+                 ->  Index Only Scan using ix_prereq_prereq on prerequisite p_1 (actual time=0.008..0.008 rows=6.00 loops=10)
+                       Index Cond: (prereq_id = r.root)
+                       Heap Fetches: 0
+                       Index Searches: 10
+                       Buffers: shared hit=21
+ Planning:
+   Buffers: shared hit=315
+ Planning Time: 4.217 ms
+ Execution Time: 3.887 ms
+(61 rows)
+

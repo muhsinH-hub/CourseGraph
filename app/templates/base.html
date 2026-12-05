@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>CourseGraph</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <b>CourseGraph</b>
+  <a href="/">Home</a>
+  <a href="/student/{{ demo_student }}">Student planner</a>
+  <a href="/search?q=heavy+workload&rec=false">Review search</a>
+  <a href="/courses?tag=machine-learning">Course finder</a>
+  <form action="/student" class="right">
+    <input name="id" placeholder="student id" size="9"> <button>Go</button>
+  </form>
+</header>
+<main>
+{% block content %}{% endblock %}
+
+<div class="card">
+  <h3>Queries on this page</h3>
+  {% for l in log %}
+  <details class="sql">
+    <summary><b>{{ l.label }}</b> ({{ '%.1f'|format(l.ms) }} ms, {{ l.n }} rows)</summary>
+    <pre>{{ l.sql }}</pre>
+  </details>
+  {% endfor %}
+</div>
+</main>
+</body>
+</html>

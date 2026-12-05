@@ -1,0 +1,81 @@
+-- Q6  Class roster for every Fall 2026 section of one intro course (selective lookups)
+-- indexes on, median of 5 run(s): 10.59 ms
+
+                                                             QUERY PLAN                                                              
+-------------------------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=8.822..8.864 rows=1607.00 loops=1)
+   Sort Key: sec.section_no, st.full_name
+   Sort Method: quicksort  Memory: 144kB
+   Buffers: shared hit=6592
+   InitPlan 1
+     ->  Limit (actual time=0.181..0.183 rows=1.00 loops=1)
+           Buffers: shared hit=25
+           ->  Sort (actual time=0.180..0.182 rows=1.00 loops=1)
+                 Sort Key: c.number
+                 Sort Method: top-N heapsort  Memory: 25kB
+                 Buffers: shared hit=25
+                 ->  Hash Join (actual time=0.036..0.174 rows=7.00 loops=1)
+                       Hash Cond: (c.dept_id = d_1.dept_id)
+                       Join Filter: ((((d_1.code)::text || ' '::text) || (c.number)::text) ~~ 'CSDS 1%'::text)
+                       Rows Removed by Join Filter: 365
+                       Buffers: shared hit=25
+                       ->  Seq Scan on course c (actual time=0.010..0.063 rows=372.00 loops=1)
+                             Buffers: shared hit=24
+                       ->  Hash (actual time=0.013..0.013 rows=12.00 loops=1)
+                             Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                             Buffers: shared hit=1
+                             ->  Seq Scan on department d_1 (actual time=0.006..0.007 rows=12.00 loops=1)
+                                   Buffers: shared hit=1
+   ->  Nested Loop Left Join (actual time=0.275..6.739 rows=1607.00 loops=1)
+         Buffers: shared hit=6586
+         ->  Nested Loop (actual time=0.267..6.336 rows=1607.00 loops=1)
+               Buffers: shared hit=6562
+               ->  Nested Loop (actual time=0.255..3.325 rows=1607.00 loops=1)
+                     Buffers: shared hit=1741
+                     ->  Nested Loop (actual time=0.224..0.251 rows=25.00 loops=1)
+                           Buffers: shared hit=79
+                           ->  Nested Loop (actual time=0.217..0.225 rows=25.00 loops=1)
+                                 Buffers: shared hit=29
+                                 ->  Seq Scan on term tm (actual time=0.011..0.013 rows=1.00 loops=1)
+                                       Filter: ((year = 2026) AND (season = 'Fall'::season))
+                                       Rows Removed by Filter: 8
+                                       Buffers: shared hit=1
+                                 ->  Bitmap Heap Scan on section sec (actual time=0.204..0.207 rows=25.00 loops=1)
+                                       Recheck Cond: ((course_id = (InitPlan 1).col1) AND (term_id = tm.term_id))
+                                       Heap Blocks: exact=1
+                                       Buffers: shared hit=28
+                                       ->  Bitmap Index Scan on ix_section_course_term (actual time=0.008..0.008 rows=25.00 loops=1)
+                                             Index Cond: ((course_id = (InitPlan 1).col1) AND (term_id = tm.term_id))
+                                             Index Searches: 1
+                                             Buffers: shared hit=2
+                           ->  Index Scan using instructor_pkey on instructor i (actual time=0.001..0.001 rows=1.00 loops=25)
+                                 Index Cond: (instructor_id = sec.instructor_id)
+                                 Index Searches: 25
+                                 Buffers: shared hit=50
+                     ->  Bitmap Heap Scan on enrollment e (actual time=0.010..0.117 rows=64.28 loops=25)
+                           Recheck Cond: (sec.section_id = section_id)
+                           Heap Blocks: exact=1581
+                           Buffers: shared hit=1662
+                           ->  Bitmap Index Scan on ix_enrollment_section (actual time=0.004..0.004 rows=64.28 loops=25)
+                                 Index Cond: (section_id = sec.section_id)
+                                 Index Searches: 25
+                                 Buffers: shared hit=81
+               ->  Index Scan using student_pkey on student st (actual time=0.002..0.002 rows=1.00 loops=1607)
+                     Index Cond: (student_id = e.student_id)
+                     Index Searches: 1607
+                     Buffers: shared hit=4821
+         ->  Memoize (actual time=0.000..0.000 rows=0.91 loops=1607)
+               Cache Key: st.major_id
+               Cache Mode: logical
+               Hits: 1594  Misses: 13  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+               Buffers: shared hit=24
+               ->  Index Scan using department_pkey on department d (actual time=0.001..0.001 rows=0.92 loops=13)
+                     Index Cond: (dept_id = st.major_id)
+                     Index Searches: 12
+                     Buffers: shared hit=24
+ Planning:
+   Buffers: shared hit=629
+ Planning Time: 10.208 ms
+ Execution Time: 9.046 ms
+(74 rows)
+

@@ -1,0 +1,37 @@
+-- Q4b Same answer as Q4, read from the precomputed MATERIALIZED VIEW course_stats
+-- indexes off, median of 5 run(s): 0.32 ms
+
+                                                QUERY PLAN                                                
+----------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.295..0.297 rows=10.00 loops=1)
+   Buffers: shared hit=30
+   ->  Sort (actual time=0.293..0.294 rows=10.00 loops=1)
+         Sort Key: cs.dfw_pct DESC
+         Sort Method: top-N heapsort  Memory: 26kB
+         Buffers: shared hit=30
+         ->  Hash Join (actual time=0.112..0.245 rows=117.00 loops=1)
+               Hash Cond: (c.dept_id = d.dept_id)
+               Buffers: shared hit=27
+               ->  Hash Join (actual time=0.083..0.196 rows=117.00 loops=1)
+                     Hash Cond: (c.course_id = cs.course_id)
+                     Buffers: shared hit=26
+                     ->  Seq Scan on course c (actual time=0.011..0.069 rows=372.00 loops=1)
+                           Buffers: shared hit=24
+                     ->  Hash (actual time=0.030..0.030 rows=117.00 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 15kB
+                           Buffers: shared hit=2
+                           ->  Seq Scan on course_stats cs (actual time=0.006..0.017 rows=117.00 loops=1)
+                                 Filter: (graded >= 200)
+                                 Rows Removed by Filter: 69
+                                 Buffers: shared hit=2
+               ->  Hash (actual time=0.019..0.019 rows=12.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on department d (actual time=0.011..0.012 rows=12.00 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=356
+ Planning Time: 3.901 ms
+ Execution Time: 0.354 ms
+(30 rows)
+

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <form>
+    <input name="q" value="{{ text }}" size="40">
+    <select name="rec">
+      <option value="">any recommendation</option>
+      <option value="true" {{ 'selected' if rec == 'true' }}>would recommend</option>
+      <option value="false" {{ 'selected' if rec == 'false' }}>would NOT recommend</option>
+    </select>
+    <button>Search reviews</button>
+  </form>
+  <p class="muted">
+    Try: <a href="?q=heavy+workload&rec=false">heavy workload</a>,
+    <a href="?q=helpful+office+hours">helpful office hours</a>,
+    <a href="?q=exams+-fair">exams -fair</a>,
+    <a href="?q=%22group+project%22">"group project"</a>
+  </p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Top reviews</h3>
+    <table>
+      {% for r in rows %}
+      <tr><td><a href="/course/{{ r.course_id }}">{{ r.code }}</a></td><td>{{ r.rating }}/5</td><td>{{ r.snippet|safe }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h3>Most mentioned courses</h3>
+    <table>
+      <tr><th>Course</th><th>Hits</th><th>Avg rating</th></tr>
+      {% for r in agg %}
+      <tr><td><a href="/course/{{ r.course_id }}">{{ r.code }}</a> {{ r.title }}</td><td>{{ r.hits }}</td><td>{{ r.avg_rating }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

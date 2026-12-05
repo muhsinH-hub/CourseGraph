@@ -1,0 +1,30 @@
+-- Q10 Fall 2026 seat utilisation by department (aggregation over one term)
+-- indexes off, median of 1 run(s): 599442.67 ms
+
+(estimated plan; query too slow to re-run)
+                                                    QUERY PLAN                                                    
+------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=66598185.98..66598186.01 rows=12 width=93)
+   Sort Key: (round(((100.0 * sum((count(*)))) / (sum(sec.capacity))::numeric), 1)) DESC
+   ->  GroupAggregate  (cost=14445.31..66598185.76 rows=12 width=93)
+         Group Key: d.code
+         ->  Nested Loop  (cost=14445.31..66598081.52 rows=4621 width=17)
+               ->  Nested Loop  (cost=33.65..1742.90 rows=4621 width=13)
+                     Join Filter: (c.dept_id = d.dept_id)
+                     ->  Index Scan using department_code_key on department d  (cost=0.14..12.31 rows=12 width=9)
+                     ->  Materialize  (cost=33.52..910.36 rows=4621 width=12)
+                           ->  Hash Join  (cost=33.52..887.25 rows=4621 width=12)
+                                 Hash Cond: (sec.course_id = c.course_id)
+                                 ->  Hash Join  (cost=1.15..842.62 rows=4621 width=12)
+                                       Hash Cond: (sec.term_id = tm.term_id)
+                                       ->  Seq Scan on section sec  (cost=0.00..680.89 rows=41589 width=16)
+                                       ->  Hash  (cost=1.14..1.14 rows=1 width=4)
+                                             ->  Seq Scan on term tm  (cost=0.00..1.14 rows=1 width=4)
+                                                   Filter: ((year = 2026) AND (season = 'Fall'::season))
+                                 ->  Hash  (cost=27.72..27.72 rows=372 width=8)
+                                       ->  Seq Scan on course c  (cost=0.00..27.72 rows=372 width=8)
+               ->  Aggregate  (cost=14411.65..14411.66 rows=1 width=8)
+                     ->  Seq Scan on enrollment e  (cost=0.00..14411.51 rows=56 width=0)
+                           Filter: (section_id = sec.section_id)
+(22 rows)
+

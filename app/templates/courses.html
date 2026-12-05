@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <form>
+    Department
+    <select name="dept">
+      <option value="">all</option>
+      {% for d in depts %}
+      <option value="{{ d.code }}" {{ 'selected' if dept == d.code }}>{{ d.code }} - {{ d.name }}</option>
+      {% endfor %}
+    </select>
+    Tag or keyword <input name="tag" value="{{ tag }}" size="18">
+    Format
+    <select name="format">
+      <option value="">any</option>
+      {% for f in ['in-person', 'hybrid', 'online'] %}
+      <option {{ 'selected' if fmt == f }}>{{ f }}</option>
+      {% endfor %}
+    </select>
+    Max hours/week <input name="maxh" value="{{ maxh }}" size="3">
+    <button>Find courses</button>
+  </form>
+  <p class="muted">{{ 'Tags in ' + dept if dept else 'Most common tags' }} (click one):</p>
+  <p>{% for t in tags %}<a class="pill" href="?dept={{ dept }}&tag={{ t.tag }}">{{ t.tag }} ({{ t.n }})</a>{% endfor %}</p>
+</div>
+
+{% if tag and not exact %}
+<div class="card muted">"{{ tag }}" isn't a tag, so showing courses where every word is in the title, tags or department name.</div>
+{% endif %}
+
+<div class="card">
+  <h3>{{ rows|length }} courses</h3>
+  <table>
+    <tr><th>Course</th><th>Format</th><th>Hours</th><th>Tags</th><th>Avg GPA</th><th>DFW %</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td><a href="/course/{{ r.course_id }}">{{ r.code }}</a> {{ r.title }}</td>
+      <td>{{ r.details.format }}</td>
+      <td>{{ r.details.workload_hours }}</td>
+      <td>{% for t in r.details.tags %}<span class="pill">{{ t }}</span>{% endfor %}</td>
+      <td>{{ r.avg_gpa or '' }}</td>
+      <td>{{ r.dfw_pct or '' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

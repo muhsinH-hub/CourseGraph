@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="kpi">
+  <div><b>{{ '{:,}'.format(k.students) }}</b>students</div>
+  <div><b>{{ k.courses }}</b>courses</div>
+  <div><b>{{ '{:,}'.format(k.enrollments) }}</b>enrollments</div>
+  <div><b>{{ '{:,}'.format(k.reviews) }}</b>reviews</div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>Bottleneck courses</h2>
+    <p class="muted">Courses that unlock the most other courses (prereq graph).</p>
+    <table>
+      <tr><th>Course</th><th>Title</th><th>Unlocks</th></tr>
+      {% for r in bottle %}
+      <tr><td><a href="/course/{{ r.course_id }}">{{ r.code }}</a></td><td>{{ r.title }}</td><td>{{ r.unlocked }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2>Weed-out courses</h2>
+    <p class="muted">Highest D/F/W rate (courses with 200+ grades).</p>
+    <table>
+      <tr><th>Course</th><th>Avg GPA</th><th>DFW %</th></tr>
+      {% for r in dfw %}
+      <tr><td><a href="/course/{{ r.course_id }}">{{ r.code }}</a> {{ r.title }}</td><td>{{ r.avg_gpa }}</td><td>{{ r.dfw_pct }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+-- Q5  Top-3 "easiest graders" per department (aggregation + RANK() window)
+-- indexes off, median of 5 run(s): 190.16 ms
+
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Incremental Sort (actual time=203.027..207.456 rows=36.00 loops=1)
+   Sort Key: ranked.dept, ranked.rnk
+   Presorted Key: ranked.dept
+   Full-sort Groups: 2  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+   Buffers: shared hit=5163
+   ->  Subquery Scan on ranked (actual time=202.772..207.405 rows=36.00 loops=1)
+         Buffers: shared hit=5160
+         ->  WindowAgg (actual time=202.771..207.401 rows=36.00 loops=1)
+               Window: w1 AS (PARTITION BY d.code ORDER BY (avg(g.points)) ROWS UNBOUNDED PRECEDING)
+               Run Condition: (rank() OVER w1 <= 3)
+               Storage: Memory  Maximum Storage: 17kB
+               Buffers: shared hit=5160
+               ->  Incremental Sort (actual time=202.754..207.358 rows=138.00 loops=1)
+                     Sort Key: d.code, (avg(g.points)) DESC
+                     Presorted Key: d.code
+                     Full-sort Groups: 4  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+                     Buffers: shared hit=5160
+                     ->  Finalize GroupAggregate (actual time=202.678..207.288 rows=138.00 loops=1)
+                           Group Key: d.code, i.instructor_id
+                           Filter: (count(*) >= 100)
+                           Buffers: shared hit=5157
+                           ->  Gather Merge (actual time=202.661..207.147 rows=414.00 loops=1)
+                                 Workers Planned: 2
+                                 Workers Launched: 2
+                                 Buffers: shared hit=5157
+                                 ->  Sort (actual time=177.385..177.392 rows=138.00 loops=3)
+                                       Sort Key: d.code, i.instructor_id
+                                       Sort Method: quicksort  Memory: 41kB
+                                       Buffers: shared hit=5157
+                                       Worker 0:  Sort Method: quicksort  Memory: 41kB
+                                       Worker 1:  Sort Method: quicksort  Memory: 41kB
+                                       ->  Partial HashAggregate (actual time=177.233..177.264 rows=138.00 loops=3)
+                                             Group Key: d.code, i.instructor_id
+                                             Batches: 1  Memory Usage: 129kB
+                                             Buffers: shared hit=5127
+                                             Worker 0:  Batches: 1  Memory Usage: 129kB
+                                             Worker 1:  Batches: 1  Memory Usage: 129kB
+                                             ->  Hash Join (actual time=8.207..139.554 rows=228282.33 loops=3)
+                                                   Hash Cond: (i.dept_id = d.dept_id)
+                                                   Buffers: shared hit=5127
+                                                   ->  Hash Join (actual time=7.879..115.698 rows=228282.33 loops=3)
+                                                         Hash Cond: (s.instructor_id = i.instructor_id)
+                                                         Buffers: shared hit=5124
+                                                         ->  Hash Join (actual time=7.568..90.884 rows=228282.33 loops=3)
+                                                               Hash Cond: (e.section_id = s.section_id)
+                                                               Buffers: shared hit=5118
+                                                               ->  Hash Join (actual time=0.282..45.948 rows=228282.33 loops=3)
+                                                                     Hash Cond: ((e.grade)::text = (g.grade)::text)
+                                                                     Buffers: shared hit=4323
+                                                                     ->  Parallel Seq Scan on enrollment e (actual time=0.009..11.407 rows=269107.00 loops=3)
+                                                                           Buffers: shared hit=4320
+                                                                     ->  Hash (actual time=0.262..0.262 rows=10.00 loops=3)
+                                                                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                                                           Buffers: shared hit=3
+                                                                           ->  Seq Scan on grade_scale g (actual time=0.254..0.255 rows=10.00 loops=3)
+                                                                                 Filter: (points IS NOT NULL)
+                                                                                 Rows Removed by Filter: 1
+                                                                                 Buffers: shared hit=3
+                                                               ->  Hash (actual time=7.160..7.160 rows=41589.00 loops=3)
+                                                                     Buckets: 65536  Batches: 1  Memory Usage: 2137kB
+                                                                     Buffers: shared hit=795
+                                                                     ->  Seq Scan on section s (actual time=0.394..3.468 rows=41589.00 loops=3)
+                                                                           Buffers: shared hit=795
+                                                         ->  Hash (actual time=0.298..0.299 rows=138.00 loops=3)
+                                                               Buckets: 1024  Batches: 1  Memory Usage: 16kB
+                                                               Buffers: shared hit=6
+                                                               ->  Seq Scan on instructor i (actual time=0.268..0.279 rows=138.00 loops=3)
+                                                                     Buffers: shared hit=6
+                                                   ->  Hash (actual time=0.317..0.318 rows=12.00 loops=3)
+                                                         Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                                         Buffers: shared hit=3
+                                                         ->  Seq Scan on department d (actual time=0.310..0.311 rows=12.00 loops=3)
+                                                               Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=373
+ Planning Time: 6.415 ms
+ Execution Time: 207.828 ms
+(77 rows)
+

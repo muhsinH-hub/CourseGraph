@@ -1,0 +1,103 @@
+-- Q2  GRAPH: every (transitive) prerequisite of an advanced course, via recursive CTE
+-- indexes on, median of 5 run(s): 1.48 ms
+
+                                                         QUERY PLAN                                                         
+----------------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=1.403..1.408 rows=16.00 loops=1)
+   Sort Key: s.depth, ((((d.code)::text || ' '::text) || (c.number)::text))
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=482
+   CTE chain
+     ->  Recursive Union (actual time=0.193..0.572 rows=20.00 loops=1)
+           Storage: Memory  Maximum Storage: 33kB
+           Buffers: shared hit=63
+           ->  Nested Loop (actual time=0.192..0.195 rows=2.00 loops=1)
+                 Buffers: shared hit=31
+                 ->  Limit (actual time=0.178..0.179 rows=1.00 loops=1)
+                       Buffers: shared hit=28
+                       ->  Sort (actual time=0.176..0.177 rows=1.00 loops=1)
+                             Sort Key: c_1.number DESC
+                             Sort Method: top-N heapsort  Memory: 25kB
+                             Buffers: shared hit=28
+                             ->  Hash Join (actual time=0.018..0.159 rows=31.00 loops=1)
+                                   Hash Cond: (c_1.dept_id = d_1.dept_id)
+                                   Join Filter: ((((d_1.code)::text || ' '::text) || (c_1.number)::text) ~~ 'CSDS %'::text)
+                                   Rows Removed by Join Filter: 341
+                                   Buffers: shared hit=25
+                                   ->  Seq Scan on course c_1 (actual time=0.003..0.057 rows=372.00 loops=1)
+                                         Buffers: shared hit=24
+                                   ->  Hash (actual time=0.004..0.005 rows=12.00 loops=1)
+                                         Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                         Buffers: shared hit=1
+                                         ->  Seq Scan on department d_1 (actual time=0.002..0.003 rows=12.00 loops=1)
+                                               Buffers: shared hit=1
+                 ->  Index Only Scan using prerequisite_pkey on prerequisite p (actual time=0.009..0.009 rows=2.00 loops=1)
+                       Index Cond: (course_id = c_1.course_id)
+                       Heap Fetches: 0
+                       Index Searches: 1
+                       Buffers: shared hit=3
+           ->  Hash Join (actual time=0.010..0.045 rows=2.25 loops=8)
+                 Hash Cond: (p_1.course_id = c_2.prereq_id)
+                 Join Filter: (p_1.prereq_id <> ALL (c_2.path))
+                 Buffers: shared hit=32
+                 ->  Seq Scan on prerequisite p_1 (actual time=0.001..0.017 rows=583.00 loops=8)
+                       Buffers: shared hit=32
+                 ->  Hash (actual time=0.001..0.001 rows=2.50 loops=8)
+                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                       ->  WorkTable Scan on chain c_2 (actual time=0.000..0.000 rows=2.50 loops=8)
+   ->  Hash Join (actual time=0.828..1.371 rows=16.00 loops=1)
+         Hash Cond: (c.dept_id = d.dept_id)
+         Buffers: shared hit=476
+         ->  Hash Join (actual time=0.646..0.677 rows=16.00 loops=1)
+               Hash Cond: (c.course_id = s.prereq_id)
+               Buffers: shared hit=87
+               ->  Seq Scan on course c (actual time=0.008..0.020 rows=372.00 loops=1)
+                     Buffers: shared hit=24
+               ->  Hash (actual time=0.633..0.634 rows=16.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                     Buffers: shared hit=63
+                     ->  Subquery Scan on s (actual time=0.618..0.622 rows=16.00 loops=1)
+                           Buffers: shared hit=63
+                           ->  Unique (actual time=0.617..0.620 rows=16.00 loops=1)
+                                 Buffers: shared hit=63
+                                 ->  Sort (actual time=0.617..0.618 rows=20.00 loops=1)
+                                       Sort Key: chain.prereq_id, chain.depth
+                                       Sort Method: quicksort  Memory: 26kB
+                                       Buffers: shared hit=63
+                                       ->  CTE Scan on chain (actual time=0.195..0.576 rows=20.00 loops=1)
+                                             Storage: Memory  Maximum Storage: 18kB
+                                             Buffers: shared hit=63
+         ->  Hash (actual time=0.017..0.017 rows=12.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on department d (actual time=0.012..0.013 rows=12.00 loops=1)
+                     Buffers: shared hit=1
+         SubPlan 2
+           ->  Aggregate (actual time=0.041..0.041 rows=1.00 loops=16)
+                 Buffers: shared hit=388
+                 ->  Sort (actual time=0.039..0.039 rows=4.94 loops=16)
+                       Sort Key: u.ord
+                       Sort Method: quicksort  Memory: 25kB
+                       Buffers: shared hit=388
+                       ->  Hash Join (actual time=0.009..0.036 rows=4.94 loops=16)
+                             Hash Cond: (c_3.dept_id = d_2.dept_id)
+                             Buffers: shared hit=385
+                             ->  Hash Join (actual time=0.005..0.033 rows=4.94 loops=16)
+                                   Hash Cond: (c_3.course_id = u.id)
+                                   Buffers: shared hit=384
+                                   ->  Seq Scan on course c_3 (actual time=0.001..0.013 rows=372.00 loops=16)
+                                         Buffers: shared hit=384
+                                   ->  Hash (actual time=0.003..0.003 rows=4.94 loops=16)
+                                         Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                         ->  Function Scan on unnest u (actual time=0.002..0.002 rows=4.94 loops=16)
+                             ->  Hash (actual time=0.017..0.017 rows=12.00 loops=1)
+                                   Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                   Buffers: shared hit=1
+                                   ->  Seq Scan on department d_2 (actual time=0.006..0.007 rows=12.00 loops=1)
+                                         Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=339
+ Planning Time: 5.011 ms
+ Execution Time: 1.581 ms
+(96 rows)
+

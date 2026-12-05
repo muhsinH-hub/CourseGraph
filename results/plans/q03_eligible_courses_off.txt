@@ -1,0 +1,66 @@
+-- Q3  Degree planning: Fall 2026 courses student 3148 may still join
+-- indexes off, median of 1 run(s): 555324.35 ms
+
+(estimated plan; query too slow to re-run)
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=32004460.88..32004461.88 rows=25 width=101)
+   CTE passed
+     ->  GroupAggregate  (cost=173.36..173.64 rows=16 width=6)
+           Group Key: s.course_id
+           ->  Sort  (cost=173.36..173.40 rows=16 width=6)
+                 Sort Key: s.course_id
+                 ->  Nested Loop  (cost=1.94..173.04 rows=16 width=6)
+                       ->  Hash Join  (cost=1.65..43.32 rows=16 width=6)
+                             Hash Cond: ((e.grade)::text = (g.grade)::text)
+                             ->  Index Scan using enrollment_pkey on enrollment e  (cost=0.42..42.02 rows=20 width=6)
+                                   Index Cond: (student_id = 3148)
+                             ->  Hash  (cost=1.11..1.11 rows=9 width=4)
+                                   ->  Seq Scan on grade_scale g  (cost=0.00..1.11 rows=9 width=4)
+                                         Filter: is_passing
+                       ->  Index Scan using section_pkey on section s  (cost=0.29..8.11 rows=1 width=8)
+                             Index Cond: (section_id = e.section_id)
+   ->  GroupAggregate  (cost=32004287.24..32004301.72 rows=362 width=101)
+         Group Key: c.number, ((((d.code)::text || ' '::text) || (c.number)::text)), c.title, c.credits, ((c.details ->> 'format'::text))
+         ->  Sort  (cost=32004287.24..32004288.14 rows=362 width=93)
+               Sort Key: c.number DESC, ((((d.code)::text || ' '::text) || (c.number)::text)), c.title, c.credits, ((c.details ->> 'format'::text))
+               ->  Merge Anti Join  (cost=1.79..32004271.85 rows=362 width=93)
+                     Merge Cond: (c.course_id = p.course_id)
+                     ->  Nested Loop  (cost=1.51..32003904.41 rows=766 width=307)
+                           ->  Nested Loop  (cost=1.22..138.41 rows=185 width=307)
+                                 Join Filter: (c.dept_id = d.dept_id)
+                                 ->  Nested Loop Anti Join  (cost=1.22..106.24 rows=185 width=306)
+                                       Join Filter: (s2.course_id = c.course_id)
+                                       ->  Index Scan using course_pkey on course c  (cost=0.51..42.02 rows=186 width=306)
+                                             Filter: (NOT (ANY (course_id = (hashed SubPlan 2).col1)))
+                                             SubPlan 2
+                                               ->  CTE Scan on passed  (cost=0.00..0.32 rows=16 width=4)
+                                       ->  Materialize  (cost=0.71..58.65 rows=2 width=4)
+                                             ->  Nested Loop  (cost=0.71..58.64 rows=2 width=4)
+                                                   ->  Index Scan using enrollment_pkey on enrollment e2  (cost=0.42..42.02 rows=2 width=4)
+                                                         Index Cond: (student_id = 3148)
+                                                         Filter: (grade IS NULL)
+                                                   ->  Index Scan using section_pkey on section s2  (cost=0.29..8.31 rows=1 width=8)
+                                                         Index Cond: (section_id = e2.section_id)
+                                 ->  Materialize  (cost=0.00..1.18 rows=12 width=9)
+                                       ->  Seq Scan on department d  (cost=0.00..1.12 rows=12 width=9)
+                           ->  Nested Loop  (cost=0.29..172993.29 rows=4 width=4)
+                                 ->  Seq Scan on term tm  (cost=0.00..1.14 rows=1 width=4)
+                                       Filter: ((year = 2026) AND (season = 'Fall'::season))
+                                 ->  Index Scan using section_course_id_term_id_section_no_key on section sec  (cost=0.29..172992.11 rows=4 width=8)
+                                       Index Cond: ((course_id = c.course_id) AND (term_id = tm.term_id))
+                                       Filter: ((SubPlan 3) < capacity)
+                                       SubPlan 3
+                                         ->  Aggregate  (cost=14411.65..14411.66 rows=1 width=8)
+                                               ->  Seq Scan on enrollment e_1  (cost=0.00..14411.51 rows=56 width=0)
+                                                     Filter: (section_id = sec.section_id)
+                     ->  Nested Loop  (cost=0.28..356.48 rows=196 width=4)
+                           Join Filter: (((ps.course_id IS NULL) OR (ps.best_rank > need.rank)) AND ((need.grade)::text = (p.min_grade)::text))
+                           ->  Nested Loop Left Join  (cost=0.28..246.00 rows=583 width=12)
+                                 Join Filter: (ps.course_id = p.prereq_id)
+                                 ->  Index Scan using prerequisite_pkey on prerequisite p  (cost=0.28..35.96 rows=583 width=10)
+                                 ->  CTE Scan on passed ps  (cost=0.00..0.32 rows=16 width=6)
+                           ->  Materialize  (cost=0.00..1.17 rows=11 width=4)
+                                 ->  Seq Scan on grade_scale need  (cost=0.00..1.11 rows=11 width=4)
+(58 rows)
+

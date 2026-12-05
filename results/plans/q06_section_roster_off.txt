@@ -1,0 +1,88 @@
+-- Q6  Class roster for every Fall 2026 section of one intro course (selective lookups)
+-- indexes off, median of 5 run(s): 54.85 ms
+
+                                                                             QUERY PLAN                                                                             
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather Merge (actual time=185.062..188.065 rows=1607.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=9217
+   InitPlan 1
+     ->  Limit (actual time=0.182..0.184 rows=1.00 loops=1)
+           Buffers: shared hit=25
+           ->  Sort (actual time=0.180..0.182 rows=1.00 loops=1)
+                 Sort Key: c.number
+                 Sort Method: top-N heapsort  Memory: 25kB
+                 Buffers: shared hit=25
+                 ->  Hash Join (actual time=0.038..0.172 rows=7.00 loops=1)
+                       Hash Cond: (c.dept_id = d_1.dept_id)
+                       Join Filter: ((((d_1.code)::text || ' '::text) || (c.number)::text) ~~ 'CSDS 1%'::text)
+                       Rows Removed by Join Filter: 365
+                       Buffers: shared hit=25
+                       ->  Seq Scan on course c (actual time=0.012..0.064 rows=372.00 loops=1)
+                             Buffers: shared hit=24
+                       ->  Hash (actual time=0.013..0.014 rows=12.00 loops=1)
+                             Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                             Buffers: shared hit=1
+                             ->  Seq Scan on department d_1 (actual time=0.006..0.007 rows=12.00 loops=1)
+                                   Buffers: shared hit=1
+   ->  Sort (actual time=23.593..23.622 rows=535.67 loops=3)
+         Sort Key: sec.section_no, st.full_name
+         Sort Method: quicksort  Memory: 144kB
+         Buffers: shared hit=9192
+         Worker 0:  Sort Method: quicksort  Memory: 25kB
+         Worker 1:  Sort Method: quicksort  Memory: 25kB
+         ->  Hash Left Join (actual time=0.855..22.895 rows=535.67 loops=3)
+               Hash Cond: (st.major_id = d.dept_id)
+               Buffers: shared hit=9162
+               ->  Nested Loop (actual time=0.850..22.821 rows=535.67 loops=3)
+                     Buffers: shared hit=9161
+                     ->  Hash Join (actual time=0.846..21.916 rows=535.67 loops=3)
+                           Hash Cond: (sec.instructor_id = i.instructor_id)
+                           Buffers: shared hit=4340
+                           ->  Hash Join (actual time=0.307..21.314 rows=535.67 loops=3)
+                                 Hash Cond: (sec.term_id = tm.term_id)
+                                 Buffers: shared hit=4334
+                                 ->  Hash Join (actual time=0.045..20.871 rows=3711.67 loops=3)
+                                       Hash Cond: (e.section_id = sec.section_id)
+                                       Buffers: shared hit=4331
+                                       ->  Parallel Seq Scan on enrollment e (actual time=0.004..8.256 rows=269107.00 loops=3)
+                                             Buffers: shared hit=4320
+                                       ->  Hash (actual time=0.083..0.084 rows=210.00 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 18kB
+                                             Buffers: shared hit=11
+                                             ->  Bitmap Heap Scan on section sec (actual time=0.027..0.066 rows=210.00 loops=1)
+                                                   Recheck Cond: (course_id = (InitPlan 1).col1)
+                                                   Heap Blocks: exact=9
+                                                   Buffers: shared hit=11
+                                                   ->  Bitmap Index Scan on section_course_id_term_id_section_no_key (actual time=0.017..0.017 rows=210.00 loops=1)
+                                                         Index Cond: (course_id = (InitPlan 1).col1)
+                                                         Index Searches: 1
+                                                         Buffers: shared hit=2
+                                 ->  Hash (actual time=0.248..0.248 rows=1.00 loops=3)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                       Buffers: shared hit=3
+                                       ->  Seq Scan on term tm (actual time=0.237..0.237 rows=1.00 loops=3)
+                                             Filter: ((year = 2026) AND (season = 'Fall'::season))
+                                             Rows Removed by Filter: 8
+                                             Buffers: shared hit=3
+                           ->  Hash (actual time=0.532..0.532 rows=138.00 loops=3)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 16kB
+                                 Buffers: shared hit=6
+                                 ->  Seq Scan on instructor i (actual time=0.504..0.514 rows=138.00 loops=3)
+                                       Buffers: shared hit=6
+                     ->  Index Scan using student_pkey on student st (actual time=0.001..0.001 rows=1.00 loops=1607)
+                           Index Cond: (student_id = e.student_id)
+                           Index Searches: 1607
+                           Buffers: shared hit=4821
+               ->  Hash (actual time=0.008..0.008 rows=12.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on department d (actual time=0.004..0.004 rows=12.00 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=542
+ Planning Time: 6.570 ms
+ Execution Time: 188.289 ms
+(81 rows)
+

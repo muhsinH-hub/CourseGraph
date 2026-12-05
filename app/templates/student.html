@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not s %}
+<div class="card">No student with id {{ sid }}</div>
+{% else %}
+<div class="card">
+  <h2>{{ s.full_name }} <span class="muted">#{{ s.student_id }}, {{ s.major or 'Undeclared' }}, entered {{ s.entry_year }}</span></h2>
+  <p>Cumulative GPA: <b>{{ gpa }}</b> ({{ transcript|length }} courses)</p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Transcript</h3>
+    <table>
+      <tr><th>Term</th><th>Course</th><th>Grade</th><th>Cum. GPA</th></tr>
+      {% for r in transcript %}
+      <tr>
+        <td>{{ r.season }} {{ r.year }}</td>
+        <td><a href="/course/{{ r.course_id }}">{{ r.code }}</a> {{ r.title }}</td>
+        <td class="{{ 'bad' if r.grade in ('F', 'W', 'D') }}">{{ r.grade }}</td>
+        <td>{{ r.cum_gpa or '' }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h3>Can register for (Fall 2026, seats left)</h3>
+    <table>
+      <tr><th>Course</th><th>Prereqs met</th><th>Format</th></tr>
+      {% for r in eligible %}
+      <tr>
+        <td><a href="/course/{{ r.course_id }}">{{ r.code }}</a> {{ r.title }}</td>
+        <td class="ok">{{ r.n_prereqs }} &#10003;</td>
+        <td>{{ r.format }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

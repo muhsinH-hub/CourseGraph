@@ -1,0 +1,18 @@
+student 3148 has 4 in-progress registrations to start with
+
+1) register for section 39092 (BIOL 362), prereqs are met
+   -> COMMIT
+   in-progress registrations now: 5
+
+2) one transaction: section 37040 (CSDS 294, prereqs met) and
+   section 38884 (BIOL 207, missing prereqs)
+   inserted section 37040
+   trigger error: student 3148 is missing prerequisites: BIOL 178 (min C)
+   -> ROLLBACK (the whole transaction is undone)
+   in-progress registrations now: 5 (section 37040 saved: False)
+
+3) register for section 36807 (CSDS 109), which has all 90 seats taken
+   trigger error: section 36807 is full (90 of 90 seats taken)
+   -> ROLLBACK
+
+cleanup: removed the step 1 registration, back to 4 (started with 4)

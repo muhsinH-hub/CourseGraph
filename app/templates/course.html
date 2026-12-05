@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not c %}
+<div class="card">Course not found</div>
+{% else %}
+<div class="card">
+  <h2>{{ c.code }}: {{ c.title }}</h2>
+  <p>{{ c.description }}</p>
+  <p>
+    {{ c.credits }} credits, {{ c.details.format }}, about {{ c.details.workload_hours }} h/week,
+    difficulty {{ c.details.difficulty }}/5
+    {% if c.details.lab %}, lab {{ c.details.lab.hours_per_week }} h (${{ c.details.lab.fee_usd }} fee){% endif %}
+  </p>
+  <p>{% for t in c.details.tags %}<a class="pill" href="/courses?tag={{ t }}">{{ t }}</a>{% endfor %}</p>
+  {% if stats %}
+  <p class="muted">{{ stats.graded }} grades posted, avg GPA {{ stats.avg_gpa }}, DFW {{ stats.dfw_pct }}%</p>
+  {% endif %}
+  <details class="sql"><summary>raw JSONB details</summary><pre>{{ c.details | tojson(indent=2) }}</pre></details>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Prerequisite chain</h3>
+    {% if not chain %}<p class="muted">No prerequisites.</p>{% endif %}
+    <table>
+      {% for r in chain %}
+      <tr>
+        <td style="padding-left: {{ 8 + 18 * (r.depth - 1) }}px">{% if r.depth > 1 %}&#8627; {% endif %}<a href="/course/{{ r.course_id }}">{{ r.code }}</a> {{ r.title }}</td>
+        <td class="muted">depth {{ r.depth }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h3>Unlocks</h3>
+    {% if not unlocks %}<p class="muted">Nothing requires this course.</p>{% endif %}
+    <table>
+      {% for r in unlocks %}
+      <tr><td><a href="/course/{{ r.course_id }}">{{ r.code }}</a> {{ r.title }}</td><td class="muted">min {{ r.min_grade }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Reviews</h3>
+  <table>
+    {% for r in reviews %}
+    <tr><td>{{ r.rating }}/5</td><td>{{ r.body }}</td><td class="muted">{{ r.term }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

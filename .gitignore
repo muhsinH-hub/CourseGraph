@@ -1,0 +1,4 @@
+# generated data, rebuild it with: python run.py generate
+data/*.csv
+__pycache__/
+*.pyc

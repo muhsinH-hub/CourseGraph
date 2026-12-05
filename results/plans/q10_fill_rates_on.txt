@@ -1,0 +1,60 @@
+-- Q10 Fall 2026 seat utilisation by department (aggregation over one term)
+-- indexes on, median of 5 run(s): 18.91 ms
+
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=26.585..26.587 rows=12.00 loops=1)
+   Sort Key: (round(((100.0 * sum((count(*)))) / (sum(sec.capacity))::numeric), 1)) DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=15338
+   ->  HashAggregate (actual time=26.548..26.559 rows=12.00 loops=1)
+         Group Key: d.code
+         Batches: 1  Memory Usage: 32kB
+         Buffers: shared hit=15335
+         ->  Nested Loop (actual time=0.127..24.688 rows=4783.00 loops=1)
+               Buffers: shared hit=15335
+               ->  Nested Loop (actual time=0.119..23.204 rows=4783.00 loops=1)
+                     Buffers: shared hit=15311
+                     ->  Nested Loop (actual time=0.101..21.150 rows=4783.00 loops=1)
+                           Buffers: shared hit=14761
+                           ->  Nested Loop (actual time=0.033..1.189 rows=4783.00 loops=1)
+                                 Buffers: shared hit=38
+                                 ->  Seq Scan on term tm (actual time=0.014..0.016 rows=1.00 loops=1)
+                                       Filter: ((year = 2026) AND (season = 'Fall'::season))
+                                       Rows Removed by Filter: 8
+                                       Buffers: shared hit=1
+                                 ->  Index Scan using ix_section_term on section sec (actual time=0.016..0.636 rows=4783.00 loops=1)
+                                       Index Cond: (term_id = tm.term_id)
+                                       Index Searches: 1
+                                       Buffers: shared hit=37
+                           ->  Aggregate (actual time=0.004..0.004 rows=1.00 loops=4783)
+                                 Buffers: shared hit=14723
+                                 ->  Index Only Scan using ix_enrollment_section on enrollment e (actual time=0.001..0.003 rows=21.20 loops=4783)
+                                       Index Cond: (section_id = sec.section_id)
+                                       Heap Fetches: 0
+                                       Index Searches: 4783
+                                       Buffers: shared hit=14723
+                     ->  Memoize (actual time=0.000..0.000 rows=1.00 loops=4783)
+                           Cache Key: sec.course_id
+                           Cache Mode: logical
+                           Hits: 4508  Misses: 275  Evictions: 0  Overflows: 0  Memory Usage: 30kB
+                           Buffers: shared hit=550
+                           ->  Index Scan using course_pkey on course c (actual time=0.001..0.001 rows=1.00 loops=275)
+                                 Index Cond: (course_id = sec.course_id)
+                                 Index Searches: 275
+                                 Buffers: shared hit=550
+               ->  Memoize (actual time=0.000..0.000 rows=1.00 loops=4783)
+                     Cache Key: c.dept_id
+                     Cache Mode: logical
+                     Hits: 4771  Misses: 12  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                     Buffers: shared hit=24
+                     ->  Index Scan using department_pkey on department d (actual time=0.001..0.001 rows=1.00 loops=12)
+                           Index Cond: (dept_id = c.dept_id)
+                           Index Searches: 12
+                           Buffers: shared hit=24
+ Planning:
+   Buffers: shared hit=505
+ Planning Time: 7.088 ms
+ Execution Time: 26.720 ms
+(53 rows)
+

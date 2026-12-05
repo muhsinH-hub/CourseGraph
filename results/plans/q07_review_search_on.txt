@@ -1,0 +1,44 @@
+-- Q7  FULL-TEXT SEARCH + JSONB: reviews mentioning a heavy workload, from students who would
+-- indexes on, median of 5 run(s): 12.10 ms
+
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=12.205..12.207 rows=15.00 loops=1)
+   Buffers: shared hit=15845
+   ->  Sort (actual time=12.203..12.204 rows=15.00 loops=1)
+         Sort Key: (round((ts_rank(r.body_tsv, '''heavi'' & ''workload'''::tsquery))::numeric, 3)) DESC, r.review_id
+         Sort Method: top-N heapsort  Memory: 28kB
+         Buffers: shared hit=15845
+         ->  Nested Loop (actual time=0.481..11.687 rows=2023.00 loops=1)
+               Buffers: shared hit=15839
+               ->  Nested Loop (actual time=0.439..8.419 rows=2023.00 loops=1)
+                     Buffers: shared hit=11793
+                     ->  Nested Loop (actual time=0.433..6.937 rows=2023.00 loops=1)
+                           Buffers: shared hit=7747
+                           ->  Bitmap Heap Scan on course_review r (actual time=0.408..3.992 rows=2023.00 loops=1)
+                                 Recheck Cond: (body_tsv @@ '''heavi'' & ''workload'''::tsquery)
+                                 Filter: (meta @> '{"would_recommend": false}'::jsonb)
+                                 Heap Blocks: exact=1671
+                                 Buffers: shared hit=1678
+                                 ->  Bitmap Index Scan on ix_review_tsv (actual time=0.279..0.279 rows=2023.00 loops=1)
+                                       Index Cond: (body_tsv @@ '''heavi'' & ''workload'''::tsquery)
+                                       Index Searches: 1
+                                       Buffers: shared hit=7
+                           ->  Index Scan using section_pkey on section s (actual time=0.001..0.001 rows=1.00 loops=2023)
+                                 Index Cond: (section_id = r.section_id)
+                                 Index Searches: 2023
+                                 Buffers: shared hit=6069
+                     ->  Index Scan using course_pkey on course c (actual time=0.001..0.001 rows=1.00 loops=2023)
+                           Index Cond: (course_id = s.course_id)
+                           Index Searches: 2023
+                           Buffers: shared hit=4046
+               ->  Index Scan using department_pkey on department d (actual time=0.000..0.000 rows=1.00 loops=2023)
+                     Index Cond: (dept_id = c.dept_id)
+                     Index Searches: 2023
+                     Buffers: shared hit=4046
+ Planning:
+   Buffers: shared hit=510
+ Planning Time: 8.653 ms
+ Execution Time: 12.309 ms
+(37 rows)
+
