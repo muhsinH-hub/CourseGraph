@@ -43,7 +43,7 @@ python run.py bench          # index on/off experiment
 python run.py transactions   # commit/rollback demo
 ```
 
-The report is in `report/`. I wrote it as html and printed it to PDF from Chrome.
+The final report is submitted separately on Canvas.
 
 ## Data
 
