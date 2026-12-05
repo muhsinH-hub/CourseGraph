@@ -1,4 +1,4 @@
-# helper for running SQL through psql (so loading data doesn't need any pip packages)
+# helper for running sql through psql (so loading the data doesn't need any pip packages)
 import glob
 import os
 import shutil

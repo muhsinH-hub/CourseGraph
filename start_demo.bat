@@ -1,5 +1,6 @@
 @echo off
 REM double click this to start the app, close the window to stop it
+REM (needs the database set up first, see README)
 cd /d "%~dp0"
 title CourseGraph
 echo Starting CourseGraph, the browser will open in a few seconds...

@@ -1,6 +1,7 @@
 # Index experiment
 
 EXPLAIN ANALYZE execution time, median of 5 runs (queries over 3 s were timed once).
+Ran on my laptop (i7-13620H, 32 GB RAM) with PostgreSQL 18 default settings.
 
 | Query | No indexes (ms) | With indexes (ms) | Speedup |
 |---|---:|---:|---:|

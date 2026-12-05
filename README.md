@@ -23,6 +23,8 @@ queries are really slow without indexes).
 
 Then go to http://127.0.0.1:5000. Next time you can just double click `start_demo.bat`.
 
+If `python` doesn't work on Windows, try `py` instead.
+
 ## Data
 
 Real student records are private so I generate fake data with `scripts/generate_data.py` (same

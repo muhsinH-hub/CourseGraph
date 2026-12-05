@@ -1,4 +1,4 @@
--- CourseGraph tables
+-- CourseGraph tables (all in the cg schema)
 -- the extra (performance) indexes are in indexes.sql so they can be turned
 -- on and off for the index experiment
 
