@@ -1,4 +1,4 @@
--- Q8  JSONB: courses tagged machine-learning with <= 14 workload hours,
+-- Q8 machine learning courses with 14 or fewer hours a week
 -- indexes on, median of 5 run(s): 10.91 ms
 
                                                         QUERY PLAN                                                        

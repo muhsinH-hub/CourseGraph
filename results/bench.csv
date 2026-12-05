@@ -1,12 +1,12 @@
 query,description,no_index_ms,with_index_ms,speedup
-q01_transcript_gpa,Q1  Student transcript with term GPA and cumulative GPA (joins + window functions),0.80,0.68,1.2
-q02_prereq_chain,"Q2  GRAPH: every (transitive) prerequisite of an advanced course, via recursive CTE",1.68,1.48,1.1
-q03_eligible_courses,Q3  Degree planning: Fall 2026 courses student 3148 may still join,555324.35,14.36,38682.4
-q04_dfw_rates,"Q4  ""Weed-out"" courses: highest D/F/W rate (aggregation + HAVING), computed from base tables",264.33,248.60,1.1
-q04b_dfw_rates_matview,"Q4b Same answer as Q4, read from the precomputed MATERIALIZED VIEW course_stats",0.32,0.33,1.0
-q05_instructor_ranking,"Q5  Top-3 ""easiest graders"" per department (aggregation + RANK() window)",190.16,191.89,1.0
-q06_section_roster,Q6  Class roster for every Fall 2026 section of one intro course (selective lookups),54.85,10.59,5.2
-q07_review_search,"Q7  FULL-TEXT SEARCH + JSONB: reviews mentioning a heavy workload, from students who would",45.93,12.10,3.8
-q08_jsonb_course_finder,"Q8  JSONB: courses tagged machine-learning with <= 14 workload hours,",28.65,10.91,2.6
-q09_bottleneck_courses,"Q9  GRAPH: ""bottleneck"" courses = courses that the most other courses depend on, transitively",3.90,3.87,1.0
-q10_fill_rates,Q10 Fall 2026 seat utilisation by department (aggregation over one term),599442.67,18.91,31696.4
+q01_transcript_gpa,Q1 transcript for one student with term GPA and cumulative GPA,0.80,0.68,1.2
+q02_prereq_chain,Q2 all prereqs (direct and indirect) of a 500 level CSDS course,1.68,1.48,1.1
+q03_eligible_courses,Q3 Fall 2026 courses student 3148 can still sign up for,555324.35,14.36,38682.4
+q04_dfw_rates,Q4 courses with the highest D/F/W rate,264.33,248.60,1.1
+q04b_dfw_rates_matview,Q4b same as Q4 but using the materialized view,0.32,0.33,1.0
+q05_instructor_ranking,Q5 top 3 easiest graders in each department,190.16,191.89,1.0
+q06_section_roster,Q6 class lists for every Fall 2026 section of an intro course,54.85,10.59,5.2
+q07_review_search,Q7 search reviews for heavy workload from people who wouldn't recommend,45.93,12.10,3.8
+q08_jsonb_course_finder,Q8 machine learning courses with 14 or fewer hours a week,28.65,10.91,2.6
+q09_bottleneck_courses,Q9 courses that the most other courses depend on,3.90,3.87,1.0
+q10_fill_rates,Q10 how full each department's Fall 2026 sections are,599442.67,18.91,31696.4

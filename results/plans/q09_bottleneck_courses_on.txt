@@ -1,4 +1,4 @@
--- Q9  GRAPH: "bottleneck" courses = courses that the most other courses depend on, transitively
+-- Q9 courses that the most other courses depend on
 -- indexes on, median of 5 run(s): 3.87 ms
 
                                                           QUERY PLAN                                                          

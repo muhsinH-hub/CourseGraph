@@ -1,4 +1,4 @@
--- Q1  Student transcript with term GPA and cumulative GPA (joins + window functions)
+-- Q1 transcript for one student with term GPA and cumulative GPA
 -- indexes on, median of 5 run(s): 0.68 ms
 
                                                                       QUERY PLAN                                                                      

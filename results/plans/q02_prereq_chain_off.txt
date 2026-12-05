@@ -1,4 +1,4 @@
--- Q2  GRAPH: every (transitive) prerequisite of an advanced course, via recursive CTE
+-- Q2 all prereqs (direct and indirect) of a 500 level CSDS course
 -- indexes off, median of 5 run(s): 1.68 ms
 
                                                          QUERY PLAN                                                         

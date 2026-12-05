@@ -1,4 +1,4 @@
--- Q3  Degree planning: Fall 2026 courses student 3148 may still join
+-- Q3 Fall 2026 courses student 3148 can still sign up for
 -- indexes off, median of 1 run(s): 555324.35 ms
 
 (estimated plan; query too slow to re-run)

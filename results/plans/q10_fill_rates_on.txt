@@ -1,4 +1,4 @@
--- Q10 Fall 2026 seat utilisation by department (aggregation over one term)
+-- Q10 how full each department's Fall 2026 sections are
 -- indexes on, median of 5 run(s): 18.91 ms
 
                                                                     QUERY PLAN                                                                    

@@ -1,4 +1,4 @@
--- Q5  Top-3 "easiest graders" per department (aggregation + RANK() window)
+-- Q5 top 3 easiest graders in each department
 -- indexes off, median of 5 run(s): 190.16 ms
 
                                                                           QUERY PLAN                                                                          

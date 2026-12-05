@@ -1,6 +1,6 @@
-# index experiment: run every workload query with the secondary indexes dropped,
-# then again with them created, and compare EXPLAIN ANALYZE times.
-# writes results/bench.csv, results/bench.md and the query plans in results/plans/
+# index test: runs every query without the extra indexes, then with them,
+# and compares the EXPLAIN ANALYZE times
+# saves results/bench.csv, results/bench.md and the plans in results/plans/
 import csv
 import json
 import os

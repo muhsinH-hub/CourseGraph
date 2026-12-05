@@ -1,4 +1,4 @@
--- Q4  "Weed-out" courses: highest D/F/W rate (aggregation + HAVING), computed from base tables
+-- Q4 courses with the highest D/F/W rate
 -- indexes on, median of 5 run(s): 248.60 ms
 
                                                                  QUERY PLAN                                                                 

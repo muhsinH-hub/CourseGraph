@@ -1,4 +1,4 @@
--- Q6  Class roster for every Fall 2026 section of one intro course (selective lookups)
+-- Q6 class lists for every Fall 2026 section of an intro course
 -- indexes off, median of 5 run(s): 54.85 ms
 
                                                                              QUERY PLAN                                                                             

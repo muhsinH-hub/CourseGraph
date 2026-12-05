@@ -1,5 +1,5 @@
-# Saves your PostgreSQL password to %APPDATA%\postgresql\pgpass.conf so psql/psycopg
-# can connect without prompting. The password is typed here and never printed.
+# saves your postgres password in %APPDATA%\postgresql\pgpass.conf
+# so the scripts can log in without asking every time
 $p = Read-Host "Enter your PostgreSQL 'postgres' user password (typing is hidden)" -AsSecureString
 $plain = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($p))
 $plain = $plain.Replace('\', '\\').Replace(':', '\:')

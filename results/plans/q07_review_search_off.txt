@@ -1,4 +1,4 @@
--- Q7  FULL-TEXT SEARCH + JSONB: reviews mentioning a heavy workload, from students who would
+-- Q7 search reviews for heavy workload from people who wouldn't recommend
 -- indexes off, median of 5 run(s): 45.93 ms
 
                                                                      QUERY PLAN                                                                      

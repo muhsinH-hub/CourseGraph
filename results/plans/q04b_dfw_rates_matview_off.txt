@@ -1,4 +1,4 @@
--- Q4b Same answer as Q4, read from the precomputed MATERIALIZED VIEW course_stats
+-- Q4b same as Q4 but using the materialized view
 -- indexes off, median of 5 run(s): 0.32 ms
 
                                                 QUERY PLAN                                                
