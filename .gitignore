@@ -1,5 +1,8 @@
-# generated data, rebuild it with: python run.py generate
+# generated data (run: python run.py generate)
 data/*.csv
+
+# python
 __pycache__/
 *.pyc
+
 report/
